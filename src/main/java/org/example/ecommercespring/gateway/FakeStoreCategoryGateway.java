@@ -1,0 +1,33 @@
+package org.example.ecommercespring.gateway;
+
+import org.example.ecommercespring.dto.CategoryDTO;
+import org.example.ecommercespring.gateway.api.FakeStoreCategoryApi;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.util.List;
+
+@Component
+public class FakeStoreCategoryGateway implements ICategoryGateway{
+
+    private final FakeStoreCategoryApi fakeStoreCategoryApi;
+
+    public FakeStoreCategoryGateway(FakeStoreCategoryApi fakeStoreCategoryApi) {
+        this.fakeStoreCategoryApi = fakeStoreCategoryApi;
+    }
+
+    @Override
+    public List<CategoryDTO> getAllCategories() throws IOException {
+        List<String> categories = this.fakeStoreCategoryApi.getAllFakeCategories().execute().body();
+
+        if(categories == null) {
+            throw new IOException("Failed to fetch categories from FakeStore API");
+        }
+
+        return categories.stream()
+                .map(category -> CategoryDTO.builder()
+                        .name(category)
+                        .build())
+                .toList();
+    }
+}
